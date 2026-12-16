@@ -23,7 +23,10 @@ INBOX_COOKIE = "__Host-nm_inbox"
 DAY = 86400
 PUBLIC_ROUTES = {"/assets/site.css": ("assets/site.css","text/css; charset=utf-8"),
                  "/assets/site.js": ("assets/site.js","application/javascript; charset=utf-8"),
-                 "/assets/public-mail.js": ("assets/public-mail.js","application/javascript; charset=utf-8")}
+                 "/assets/public-mail.js": ("assets/public-mail.js","application/javascript; charset=utf-8"),
+                 "/assets/mail-preview.js": ("assets/mail-preview.js","application/javascript; charset=utf-8"),
+                 "/assets/mail-preview.css": ("assets/mail-preview.css","text/css; charset=utf-8"),
+                 "/favicon.ico": ("assets/favicon.ico","image/x-icon")}
 
 
 def load_render_config():

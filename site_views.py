@@ -28,7 +28,7 @@ def layout(base, path, title, desc, content, *, active="", noindex=False, articl
 <meta property="og:site_name" content="NigasMail"><meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(canonical)}">
 <meta property="og:type" content="{'article' if article else 'website'}">
-<meta name="twitter:card" content="summary"><link rel="stylesheet" href="/assets/site.css">{structured}
+<meta name="twitter:card" content="summary"><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="stylesheet" href="/assets/site.css?v=2"><link rel="stylesheet" href="/assets/mail-preview.css">{structured}
 </head><body><a class="skip-link" href="#main">Skip to content</a>
 <header class="nav-shell"><div class="nav container">
 <a class="brand" href="/" aria-label="NigasMail home"><span class="brand-icon" aria-hidden="true">N</span><span>Nigas<span>Mail</span></span></a>
@@ -79,7 +79,7 @@ def home(base):
 <details><summary>Can I send or reply to email?</summary><p>No. NigasMail is a receive-only service.</p></details>
 <details><summary>How long can I access my inbox?</summary><p>Public browser access lasts up to seven days. The underlying address may expire sooner or may persist, depending on its domain. Browser access can end sooner if you forget the inbox or clear its session cookie. Do not rely on a temporary address for important accounts.</p></details>
 <details><summary>Can someone read a mailbox by typing its address?</summary><p>The public viewer only permits access to the inbox created for its current signed browser session. It does not look up old inboxes by address. The service operator can access backend records, so do not receive sensitive data here.</p></details></section>
-<script src="/assets/public-mail.js" defer></script>'''
+<script src="/assets/mail-preview.js" defer></script><script src="/assets/public-mail.js?v=2" defer></script>'''
     desc="Create a disposable email inbox with no public sign-up, choose an available domain, and receive messages for permitted short-term tasks."
     return layout(base,"/","Temporary Email — NigasMail",desc,content,active="home",schema={"@context":"https://schema.org","@type":"WebSite","name":BRAND,"url":base+"/","description":desc})
 

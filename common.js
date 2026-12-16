@@ -69,13 +69,6 @@ function copyAddress(address){
 }
 function messageBody(container,msg){
   container.replaceChildren();
-  if(msg.html){
-    const frame=document.createElement("iframe");
-    frame.className="mail-frame";frame.title="Email content";frame.setAttribute("sandbox","");frame.referrerPolicy="no-referrer";
-    frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><style>body{font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;padding:12px}img{max-width:100%;height:auto}</style>'+msg.html;
-    container.append(frame);
-  }else{
-    const pre=document.createElement("pre");pre.className="mail-text";pre.textContent=msg.text||"No content.";container.append(pre);
-  }
+  window.NigasMailPreview.render(container,msg);
 }
 function mailSignature(rows){return JSON.stringify(rows.map(m=>[m.id,m.from,m.subject,m.receivedAt]));}
