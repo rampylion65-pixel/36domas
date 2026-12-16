@@ -99,11 +99,8 @@ async function readMessage(id,button){
     const title=document.createElement("h3");title.textContent=m.subject||"(No subject)";
     const meta=document.createElement("p");meta.className="muted";meta.textContent=(m.from||"Unknown")+" · "+(m.date||"");
     detail.append(title,meta);
-    if(m.html){
-      const frame=document.createElement("iframe");frame.className="mail-frame";frame.title="Email content";frame.setAttribute("sandbox","");frame.referrerPolicy="no-referrer";
-      frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><style>body{font:14px/1.5 system-ui;overflow-wrap:anywhere;padding:12px}img{max-width:100%;height:auto}</style>'+m.html;
-      detail.append(frame);
-    }else{const pre=document.createElement("pre");pre.textContent=m.text||"No readable content.";detail.append(pre);}
+    window.NigasMailPreview.render(detail,m);
+    if(window.matchMedia("(max-width: 900px)").matches)detail.scrollIntoView({block:"start"});
   }catch(e){if(v===generation&&selected===id)empty(detail,"Unable to read message",e.message);}
 }
 $("copyAddress").addEventListener("click",async()=>{if(!current)return;try{await navigator.clipboard.writeText(current.address);say("Address copied.");}catch{say("Copy the address manually.",true);}});

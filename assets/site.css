@@ -12,3 +12,19 @@
 @media(max-width:850px){.hero,.founder-page{grid-template-columns:1fr;gap:30px;padding:55px 0 45px}.hero h1{max-width:650px}.hero-copy>p{margin-bottom:20px}.feature-grid,.post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav nav{gap:15px}.nav{gap:10px}.nav-cta{display:none}.founder-page{padding-bottom:75px}.founder-card{min-height:280px}.footer-grid{gap:22px}}
 @media(max-width:560px){.container{width:calc(100% - 30px)}.nav{min-height:64px}.nav-toggle{display:block}.nav nav{display:none;position:absolute;left:0;right:0;top:64px;background:var(--panel);padding:20px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.nav nav.open{display:flex}.hero{padding-top:40px;gap:24px}.hero h1{font-size:49px}.hero-copy>p,.subhero>p{font-size:16px}.hero-actions .button{flex:1}.mailbox{padding:20px;border-radius:19px}.mailbox h2{font-size:20px}.inbox-section{padding:18px;margin-bottom:55px}.inbox-head{align-items:flex-start;flex-direction:column}.message-layout{grid-template-columns:1fr}.message-list{border-right:0;border-bottom:1px solid var(--line);max-height:280px}.empty{min-height:150px}.message-detail .empty{min-height:120px}.feature-grid,.post-grid{grid-template-columns:1fr}.section-heading{align-items:start;flex-direction:column;gap:12px}.section-spaced{margin-bottom:55px}.subhero{padding:54px 0 24px}.article-hero{padding-top:45px}.article-copy{width:calc(100% - 36px);margin-bottom:55px}.article-copy h2{font-size:22px}.article-copy p{font-size:15px}.founder-card{padding:25px}.monogram{width:105px;height:105px;font-size:52px}.founder-card h1{font-size:35px}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}.login-wrap{padding:45px 0 65px}.login-card{padding:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep the preview wide enough for mail on tablets and phones. */
+.message-layout{grid-template-columns:minmax(200px,.68fr) minmax(0,1.5fr)}
+.message-list{min-width:0}
+.message-list button{font-size:14px;line-height:1.5}
+.message-list button small{overflow-wrap:anywhere}
+.message-list button strong{font-size:15px;margin:3px 0}
+.message-detail{scroll-margin-top:82px;min-width:0}
+.message-detail>h3{font-size:clamp(18px,2.3vw,24px);line-height:1.35;overflow-wrap:anywhere}
+.message-detail>.muted{font-size:12px;line-height:1.5;margin:0 0 14px;overflow-wrap:anywhere}
+@media(max-width:900px){
+ .message-layout{grid-template-columns:minmax(0,1fr)}
+ .message-list{border-right:0;border-bottom:1px solid var(--line);max-height:260px}
+ .message-detail{padding:18px}
+}
+@media(max-width:560px){.message-detail{padding:12px}.message-list button{padding:12px}}

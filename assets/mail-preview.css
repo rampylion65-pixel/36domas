@@ -1,0 +1,31 @@
+/* Responsive, readable email body independent of the sender's CSS. */
+.safe-mail-preview {
+  box-sizing: border-box; display:block; width:100%; min-width:0; max-width:100%;
+  margin: 12px 0 0; padding: clamp(16px, 3vw, 26px); border: 1px solid #d8e1e4;
+  border-radius: 12px; background: #f8fafc; color: #142332; color-scheme:light;
+  font: 15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  text-align:left; overflow-wrap:anywhere; word-break:normal; overflow:hidden;
+}
+.safe-mail-preview * { box-sizing:border-box; max-width:100%; min-width:0; overflow-wrap:anywhere; }
+.safe-mail-preview h1,.safe-mail-preview h2,.safe-mail-preview h3,.safe-mail-preview h4,.safe-mail-preview h5,.safe-mail-preview h6 {
+  display:block; font-family:inherit; font-weight:750; line-height:1.28;
+  margin:0.85em 0 0.45em; letter-spacing:-.025em; color:#142332; text-align:left;
+}
+.safe-mail-preview h1 {font-size:clamp(23px, 3vw, 30px)}
+.safe-mail-preview h2 {font-size:clamp(20px, 2.6vw, 25px)}
+.safe-mail-preview h3,.safe-mail-preview h4,.safe-mail-preview h5,.safe-mail-preview h6 {font-size:17px}
+.safe-mail-preview p { margin:.65em 0; color:inherit; font:inherit; }
+.safe-mail-preview > :first-child {margin-top:0}
+.safe-mail-preview > :last-child {margin-bottom:0}
+.safe-mail-preview a,.safe-mail-preview a:visited {
+  color: #0758b7; text-decoration: underline; text-underline-offset:3px;
+  font-weight:600; overflow-wrap:anywhere; word-break:break-word;
+}
+.safe-mail-preview a:hover {color:#003e86;text-decoration-thickness:2px}
+.safe-mail-preview a:focus-visible {outline:2px solid #0758b7;outline-offset:3px;border-radius:3px}
+.safe-mail-preview ul,.safe-mail-preview ol {padding-left:1.5em;margin:.8em 0;}
+.safe-mail-preview blockquote {margin:.8em 0;padding:.4em .9em;border-left:3px solid #8ba4b8;color:#405366}
+.safe-mail-preview hr {border:0;border-top:1px solid #d6e0e7;margin:1em 0}
+.safe-mail-preview code,.safe-mail-preview pre {font: 13px/1.6 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:inherit;}
+.safe-mail-preview .mail-preview-cell {display:block;min-width:0;}
+.safe-mail-preview.plain-mail-preview {white-space:pre-wrap;}
