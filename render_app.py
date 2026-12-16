@@ -111,10 +111,10 @@ class Window:
 
 class PublicQuota:
     """Limit anonymous traffic on the shared API key. No public web/restore calls."""
-    def __init__(self,api):
+    def __init__(self,api,shared_windows,shared_public):
         self.api=api
-        self.reads=Window(85,60)
-        self.creates=Window(12,60)
+        self.reads,self.creates=shared_windows
+        self.shared_public=shared_public
     def call(self,path,method="GET",body=None,web=False,params=None):
         if web or (method=="POST" and path!="/inboxes") or method not in ("GET","POST") or (
             method=="GET" and not (path in ("/domains","/messages") or
@@ -123,12 +123,14 @@ class PublicQuota:
         wait=(self.reads if method=="GET" else self.creates).take()
         if wait:
             raise ApiError(429,"Public mail service is busy; retry shortly.",wait)
-        return self.api.call(path,method,body,web=False,params=params)
+        target=("/nigasmail"+path) if self.shared_public and path!="/domains" else path
+        return self.api.call(target,method,body,web=False,params=params)
 
 
 class PublicMail:
-    def __init__(self,cfg,api):
-        self.service=MailService({**cfg,"website_inboxes":{}},PublicQuota(api),persist_links=False)
+    def __init__(self,cfg,api,shared_windows,shared_public):
+        self.shared_public=shared_public
+        self.service=MailService({**cfg,"website_inboxes":{}},PublicQuota(api,shared_windows,shared_public),persist_links=False)
         self.api=self.service.api
 
     def domains(self):
@@ -143,30 +145,34 @@ class PublicMail:
         random=not username
         if not random and not re.fullmatch(r"[a-z0-9._-]{1,32}",username):
             raise ApiError(400,"Use 1–32 letters, digits, dots, dashes or underscores.")
-        # Create-only. Never query all API-owned inboxes or attempt to restore.
+        if not self.shared_public:
+            raise ApiError(403,"Legacy inbox creation is disabled.")
+        # Dedicated Worker route may reopen only explicitly shared inboxes.
         for _ in range(3 if random else 1):
             if random: username="mail"+secrets.token_hex(6)
             address=username+"@"+domain
             try:
-                data=self.api.call("/inboxes","POST",{"username":username,"domain":domain})
+                data=self.api.call("/inboxes","POST",{"username":username,"domain":domain,"public":True})
                 break
             except ApiError as err:
                 if err.status!=409: raise
-                if not random:raise ApiError(409,"This name is unavailable. Choose a different username.") from None
+                if not random:raise ApiError(409,"This address was not created as a shared NigasMail inbox. Choose another username.") from None
         else:
             raise ApiError(409,"Could not choose a free address. Try again.")
         cap=self.validate_created(data,address)
+        cap["p"]=1
         with self.service.lock:
             inbox=self.service._put(address,cap["i"],"api",data.get("messages",[]),cap["end"])
         return cap,inbox
 
-    @staticmethod
-    def validate_created(data,address):
+    def validate_created(self,data,address):
         if not isinstance(data,dict) or data.get("address")!=address or not UUID.fullmatch(str(data.get("id",""))):
             raise ApiError(502,"Unexpected mailbox response.")
+        if self.shared_public and data.get("public") is not True:
+            raise ApiError(403,"Mailbox not explicitly shared.")
         if data.get("persistent") is True and data.get("expiresAt") is None:
-            # Private domains have persistent addresses. Public access is still
-            # a short browser session; no public restore by address.
+            # The signed display session lasts one week. Public addresses
+            # can be reopened by name through the dedicated public endpoint.
             expiration=int(time.time()*1000)+7*DAY*1000
         else:
             try: expiration=int(data["expiresAt"])
@@ -201,6 +207,9 @@ class PublicMail:
             snap=data["inboxes"].get(address)
             if not snap or self.service.opened.get(address,{}).get("id")!=cap["i"]:
                 raise ApiError(404,"Open an inbox first.")
+            if self.shared_public:
+                cutoff=int(time.time()*1000)-20*DAY*1000
+                snap["messages"]=[row for row in snap.get("messages",[]) if row.get("receivedAt",0)>cutoff]
             return {"inbox":snap,"error":data.get("error") or snap.get("error") or ""}
 
     def message(self,cap,message_id):
@@ -211,7 +220,12 @@ class PublicMail:
 
 def handler_factory(cfg,password,base,hosts,*,upstream=None):
     shared=upstream or Upstream(cfg["api_key"])
-    public=PublicMail(cfg,shared)
+    public_windows=(Window(85,60),Window(12,60))
+    public=PublicMail(cfg,shared,public_windows,True)
+    legacy=PublicMail(cfg,shared,public_windows,False)
+    # Preserve legacy signed sessions without ever opening private addresses by name.
+    def selected_service(cap):
+        return public if cap and cap.get("p")==1 else legacy
     owner=MailService(cfg,upstream=shared,persist_links=False)
     signer=Signer(cfg["api_key"],password)
     login_limit=Window(12,60)
@@ -325,7 +339,7 @@ def handler_factory(cfg,password,base,hosts,*,upstream=None):
                 if p=="/public-api/inbox":
                     cap=self.capability()
                     if not cap:self.send(200,{"inbox":None});return
-                    try:self.send(200,public.inbox(cap))
+                    try:self.send(200,selected_service(cap).inbox(cap))
                     except ApiError as err:
                         if err.status in (401,404):self.send(200,{"inbox":None,"error":"Inbox expired or unavailable."},extra={"Set-Cookie":self.cookie_header(INBOX_COOKIE,"",0)})
                         else:raise
@@ -368,12 +382,15 @@ def handler_factory(cfg,password,base,hosts,*,upstream=None):
                     self.send(404,{"error":"Not found."});return
                 data=self.read_json()
                 if p=="/public-api/create":
+                    if data.get("public") is not True:
+                        raise ApiError(400,"Use the Create / open public email button and read the public-inbox notice.")
                     cap,inbox=public.create(data.get("domain"),data.get("username",""))
                     age=min(7*DAY,max(1,int(cap["end"]/1000-time.time())))
                     token=signer.sign("inbox",cap,age)
                     self.send(201,{"inbox":inbox},extra={"Set-Cookie":self.cookie_header(INBOX_COOKIE,token,age)});return
                 if p=="/public-api/message":
-                    self.send(200,{"message":public.message(self.capability(),data.get("id",""))});return
+                    cap=self.capability()
+                    self.send(200,{"message":selected_service(cap).message(cap,data.get("id",""))});return
                 if p=="/public-api/clear":
                     self.send(200,{"ok":True},extra={"Set-Cookie":self.cookie_header(INBOX_COOKIE,"",0)});return
                 self.send(404,{"error":"Not found."})
