@@ -279,7 +279,7 @@ def handler_factory(cfg,password,base,hosts,*,upstream=None):
             self.send_header("Content-Length",str(len(body)))
             self.send_header("Cache-Control","no-store" if p not in PUBLIC_ROUTES else "public, max-age=300")
             self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("Referrer-Policy","same-origin" if p.startswith("/owner") else "no-referrer")
             self.send_header("X-Frame-Options","DENY")
             self.send_header("Strict-Transport-Security","max-age=31536000")
             self.send_header("Permissions-Policy","camera=(), microphone=(), geolocation=()")
