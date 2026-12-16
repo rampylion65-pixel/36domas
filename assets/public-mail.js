@@ -73,7 +73,6 @@ async function poll(force=false){
 }
 async function openNew(){
   if(busy||!domains.includes(domain.value))return;
-  if(current&&!confirm("Create a new address? Your previous public session will no longer be accessible."))return;
   let prefix=name.value.trim().toLowerCase();
   if(prefix && !/^[a-z0-9._-]{1,32}$/.test(prefix)){say("Username must be 1–32 letters, digits, dots, dashes or underscores.",true);return;}
   if(current&&prefix===current.address.split("@")[0]&&domain.value===current.address.split("@")[1]){
