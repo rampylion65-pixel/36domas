@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ask2mail-private-viewer
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python render_app.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: ASK2MAIL_API_KEY
+        sync: false
+      - key: VIEWER_PASSWORD
+        sync: false
