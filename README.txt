@@ -1,68 +1,71 @@
-ASK2MAIL PRIVATE MAIL FRONT — RENDER READY
+NIGASMAIL — Professional Render Website
+=====================================
+Public temporary inbox, 33 original learning articles, founder page,
+privacy policy, terms, disclaimer, public sitemap and robots.txt.
+Existing Ask2Mail Worker and database remain unchanged.
 
-Your original single/multi (5-row) and lite viewers are included.
-Both load EVERY currently authorized domain directly from Ask2Mail API.
-No hardcoded domain list and no Catchmail API. The actual domain count
-is displayed in the status area. Newly activated domains appear after
-refreshing the page (the backend may cache domain list for 60 seconds).
-
-DEPLOY ON RENDER — FREE WEB SERVICE
-1. Extract this ZIP. Create a private GitHub repository and upload the
-   files INSIDE the extracted folder, including render_app.py and
-   requirements.txt, at the repository root. Do not upload any filled
-   config.json, credentials, access IDs or received_emails archive.
-2. Render Dashboard -> New -> Web Service -> connect your GitHub repo.
-   Runtime: Python 3
-   Instance: Free
-   Build Command: python -m pip install -r requirements.txt
+UPGRADE YOUR EXISTING RENDER SERVICE
+1. Extract this ZIP. In your existing GitHub repository, replace the
+   old frontend files with the extracted files (including assets/).
+   Do not upload API keys, passwords, private mail, or config.json.
+2. Commit and push. In Render, open your existing web service.
+   Build Command: pip install -r requirements.txt
    Start Command: python render_app.py
    Health Check Path: /healthz
-   (Alternatively choose New -> Blueprint to use render.yaml.)
-3. In Environment, add:
-      ASK2MAIL_API_KEY  = your full ak_live_... developer API key
-      VIEWER_PASSWORD   = a NEW strong, unique random password (16+ chars)
-   Never use API_ADMIN_SECRET. Do not commit these values to GitHub.
-   Optional PREFERRED_DOMAIN = happyworkers.autos (or any authorized domain).
-4. Deploy. Open your HTTPS *.onrender.com URL.
-   Browser private viewer login: username admin, password VIEWER_PASSWORD.
-   Main viewer: /
-   Lite viewer: /lite
-5. Open an inbox and send a real test email. The status line shows the
-   number of authorized domains. No Ask2Mail backend redeployment needed.
+3. Render > Environment:
+   ASK2MAIL_API_KEY = your existing full ak_live_... developer key
+   VIEWER_PASSWORD = your existing strong owner password (16+ ASCII
+                     characters, without spaces)
+   PUBLIC_SITE_URL = https://nigasmail.com (optional; default)
+   PREFERRED_DOMAIN = happyworkers.autos (optional)
+   SESSION_SECRET = optional strong random secret
+   ASK2MAIL_WEBSITE_INBOXES = optional existing owner access-ID JSON map
+   Keep credentials on Render; never add them to HTML, JS, or GitHub.
+4. Redeploy latest commit and open your existing onrender.com address.
+   The homepage opens without a login. /owner opens the owner login;
+   checking Remember me keeps the owner browser signed in for 30 days.
+   /owner/lite is the original single-inbox owner viewer.
 
-LOCAL USE (optional)
-Copy config.example.json to config.json, fill api_key, run original.py
-or New.py. Local-only mode continues using port 5000 unless changed.
-Do not upload the filled config.json to GitHub or Render.
+CUSTOM DOMAIN
+Render service > Settings > Custom Domains > Add Custom Domain.
+Enter nigasmail.com, then copy the exact DNS records Render instructs
+you to create in the DNS provider for this domain. Keep existing MX/TXT
+email records intact. Verify the domain and HTTPS certificate in Render.
+If using www.nigasmail.com, follow Render's instructions for that host.
+No DNS changes are performed by this ZIP.
 
-PRIVATE INBOXES
-API-owned inboxes restore directly using the developer API key. Existing
-website inboxes require previously granted access, explicitly password-free
-restore, or the correct restore password. Private access is not bypassed.
-On Render new website access links are kept only in memory. To retain
-already-authorized website inbox links across service restarts, optionally
-set ASK2MAIL_WEBSITE_INBOXES to a JSON object containing your own authorized
-address-to-access-ID mapping in Render Environment (not GitHub).
-The shared viewer login grants all the API key's authorized inbox access.
-Do NOT share the password unless you intend to share that access.
+GOOGLE
+Once the domain is live, verify your property in Google Search Console.
+Submit https://nigasmail.com/sitemap.xml. Public homepage, founder,
+33 articles and legal pages are server-rendered and indexable.
+Inbox API endpoints and owner pages are excluded from the sitemap and
+robots rules. Indexing and search rankings are not guaranteed.
 
-LIVE UPDATES
-Visible inboxes refresh every 3 seconds while the site is open, with one
-combined cursor feed for API-owned inboxes. Provider rate limits and
-network speed can affect actual delivery and refresh time. No 25s countdown.
-Email HTML is sandboxed; remote tracking images are blocked.
-Messages remain in the Ask2Mail backend, subject to its existing expiry.
-Hosted mode does not write a local email archive or API key to disk.
-Render Free may sleep after 15 minutes without traffic and take about a
-minute to wake. Its local filesystem is ephemeral, so do not use it to
-store private messages. Local mode retains the original local archive.
+HOW INBOXES WORK
+- Public visitors may create new addresses on currently authorized domains.
+  The list loads dynamically from Ask2Mail; no hardcoded domain count.
+- An existing/reserved address is NOT restored by the public site.
+  Public access is scoped to the new inbox's signed browser cookie.
+  Clearing cookies or opening a new inbox may end access to that inbox.
+  Private existing inboxes are only opened from the owner workspace.
+- Owner viewer preserves old single/multi inbox and password restore flows.
+- The active public page checks for new messages every 3 seconds.
+  Delivery depends on the sender, Cloudflare, network, and rate limits.
+  Public access is receive-only; there is no outbound SMTP feature.
+- Upstream expiry is retained. The public session lasts up to 7 days,
+  or less if the mailbox expires earlier. Owner-managed private-domain
+  addresses may persist after public browser access ends; the existing
+  private message retention (20 days) is unchanged. Forget inbox removes
+  access, not stored email. Public use of persistent domains can accumulate
+  address records; monitor storage or restrict public domains before high
+  traffic. No backend deletion changes are included.
+- Anonymous requests are throttled to conserve the shared API allowances.
+  Render free services may sleep or experience cold-start delays.
+  Review public traffic, privacy policies, and hosting quotas before launch.
+- Changing the owner password, API key, or SESSION_SECRET invalidates
+  existing session cookies. Prefer a dedicated deployment API key with only
+  the domains you want publicly offered, if you later split the service.
+- The existing Telegram scripts remain separate and are not modified.
 
-OPTIONAL CUSTOM DOMAIN
-Render Dashboard -> Settings -> Custom Domains. Add the domain to Render,
-and set VIEWER_ALLOWED_HOSTS to its hostname (comma-separated if several).
-The default onrender.com hostname is automatically allowed.
-
-TESTING
-Local simulated API and HTTP tests have been run. The exact live domain
-count, deployment and real mail delivery depend on your Render account
-and Ask2Mail API key and have not been verified by this package.
+No credentials are bundled. No Worker deployment or database migration
+is needed for this frontend update.

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ask2mail-private-viewer
+    name: nigasmail
     runtime: python
     plan: free
     buildCommand: python -m pip install -r requirements.txt
@@ -11,3 +11,5 @@ services:
         sync: false
       - key: VIEWER_PASSWORD
         sync: false
+      - key: PUBLIC_SITE_URL
+        value: https://nigasmail.com
