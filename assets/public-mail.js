@@ -40,12 +40,12 @@ function showInbox(inbox,force=false){
   $("refreshInbox").disabled=!current||busy;
   $("clearInbox").disabled=!current||busy;
   if(!current){
-    $("addressText").textContent="";create.firstChild.textContent="Create temporary email ";
+    $("addressText").textContent="";create.firstChild.textContent="Create / open public email ";
     if(force){signature="";selected=null;empty(list,"No messages yet","Create an email address to start receiving messages.");empty(detail,"Message preview","Select a received message to read its contents.");}
     return;
   }
   $("addressText").textContent=current.address;
-  create.firstChild.textContent="Create new email ";
+  create.firstChild.textContent="Create / open public email ";
   if(force){const [prefix,d]=current.address.split("@");name.value=prefix;if(domains.includes(d))domain.value=d;signature="";selected=null;empty(detail,"Message preview","Select a received message to read its contents.");}
   renderRows(current.messages,force);
 }
@@ -76,11 +76,12 @@ async function openNew(){
   let prefix=name.value.trim().toLowerCase();
   if(prefix && !/^[a-z0-9._-]{1,32}$/.test(prefix)){say("Username must be 1–32 letters, digits, dots, dashes or underscores.",true);return;}
   if(current&&prefix===current.address.split("@")[0]&&domain.value===current.address.split("@")[1]){
-    prefix="";name.value="";
+    await poll(true);
+    return;
   }
-  busy=true;generation++;create.disabled=true;$("clearInbox").disabled=true;$("refreshInbox").disabled=true;say("Creating your private browser session…");
+  busy=true;generation++;create.disabled=true;$("clearInbox").disabled=true;$("refreshInbox").disabled=true;say("Opening your temporary inbox…");
   try{
-    const data=await call("create",{username:prefix,domain:domain.value});
+    const data=await call("create",{username:prefix,domain:domain.value,public:true});
     showInbox(data.inbox,true);say("Inbox ready · live updates every 3 seconds");
   }catch(e){say(e.message,true);}
   finally{busy=false;create.disabled=!domains.length;$("refreshInbox").disabled=!current;$("clearInbox").disabled=!current;}
@@ -105,9 +106,9 @@ async function readMessage(id,button){
 $("copyAddress").addEventListener("click",async()=>{if(!current)return;try{await navigator.clipboard.writeText(current.address);say("Address copied.");}catch{say("Copy the address manually.",true);}});
 $("refreshInbox").addEventListener("click",()=>poll(true));
 $("clearInbox").addEventListener("click",async()=>{
-  if(!current||busy||!confirm("Forget this inbox? You will not be able to restore it by address."))return;
+  if(!current||busy||!confirm("Forget this inbox on this browser? This does not delete its messages."))return;
   busy=true;generation++;create.disabled=true;
-  try{await call("clear",{});showInbox(null,true);name.value="";say("Inbox forgotten. Create a new address when ready.");}catch(e){say(e.message,true);}
+  try{await call("clear",{});showInbox(null,true);name.value="";say("Inbox closed. Enter a public address to open it again.");}catch(e){say(e.message,true);}
   finally{busy=false;create.disabled=!domains.length;$("clearInbox").disabled=!current;$("refreshInbox").disabled=!current;}
 });
 create.addEventListener("click",openNew);
